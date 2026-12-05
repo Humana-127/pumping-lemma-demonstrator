@@ -1,0 +1,850 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pumping Lemma Demonstrator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f2ff;
+    color: #211747;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 230px;
+    background: #191d4c;
+    color: white;
+    padding: 30px 18px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.sidebar h2 {
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.sidebar p {
+    color: #d5caff;
+    font-style: italic;
+}
+
+.menu {
+    margin-top: 45px;
+    text-align: left;
+}
+
+.menu a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.menu a:hover,
+.menu a.active {
+    background: #7650e9;
+}
+
+/* Main content */
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 25px;
+}
+
+.header {
+    background: linear-gradient(120deg, #ded6ff, #c4b2ff);
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.header h1 {
+    font-size: clamp(24px, 3vw, 38px);
+}
+
+.header p {
+    margin-top: 10px;
+    font-size: 17px;
+}
+
+.top-grid {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #d5caff;
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px #dcd4f4;
+}
+
+.card h2 {
+    background: #202451;
+    color: white;
+    padding: 15px;
+    font-size: 19px;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 7px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #b9addc;
+    border-radius: 9px;
+    font-size: 16px;
+    color: #211747;
+    background: white;
+}
+
+input[type="range"] {
+    padding: 0;
+    accent-color: #7650e9;
+}
+
+.radio-group {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: normal;
+    margin: 0;
+}
+
+.radio-group input {
+    width: auto;
+}
+
+button {
+    background: linear-gradient(120deg, #7951e9, #5428a9);
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 20px;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+button.secondary {
+    background: #e9e1ff;
+    color: #39226f;
+    border: 1px solid #c8b8ff;
+    margin-top: 10px;
+}
+
+/* Visualization */
+.language-box {
+    background: #e7ddff;
+    padding: 15px;
+    text-align: center;
+    border-radius: 10px;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.string-display {
+    display: flex;
+    justify-content: center;
+    margin: 25px 0 15px;
+    flex-wrap: wrap;
+    gap: 3px;
+    min-height: 70px;
+}
+
+.part {
+    min-width: 55px;
+    padding: 15px;
+    text-align: center;
+    border-radius: 8px;
+    font-size: 21px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.x {
+    background: #91b9ff;
+    border: 2px solid #3671d0;
+}
+
+.y {
+    background: #ffcf75;
+    border: 2px solid #d99a24;
+}
+
+.z {
+    background: #9be5ad;
+    border: 2px solid #36a65a;
+}
+
+.legend {
+    text-align: center;
+    color: #5e527b;
+    margin-bottom: 25px;
+}
+
+.pump-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.pump-row input {
+    flex: 1;
+}
+
+.pump-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #7043dc;
+    min-width: 25px;
+}
+
+.result-box {
+    background: #e9e0ff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 22px;
+    text-align: center;
+}
+
+.result-string {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.accepted {
+    background: #b9f4ca;
+    color: #075a2a;
+}
+
+.rejected {
+    background: #ffd0d0;
+    color: #a00000;
+}
+
+.neutral {
+    background: #e5e1ed;
+    color: #4c4264;
+}
+
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+}
+
+.theory p, .output p, .takeaways p {
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+.condition {
+    background: #eee8ff;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.note {
+    background: #f0eaff;
+    border-left: 4px solid #7951e9;
+    padding: 13px;
+    margin-top: 15px;
+    border-radius: 7px;
+    line-height: 1.5;
+}
+
+.hidden {
+    display: none;
+}
+
+@media(max-width: 1000px) {
+    .top-grid {
+        grid-template-columns: 1fr;
+    }
+    .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .container {
+        display: block;
+    }
+    .sidebar {
+        width: 100%;
+    }
+    .menu {
+        margin-top: 20px;
+    }
+    .main {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="logo">◎ → ◎</div>
+    <h2>Pumping Lemma Demonstrator</h2>
+    <p>Theory of Computation</p>
+
+    <div class="menu">
+        <a href="#home" class="active">⌂ Home</a>
+        <a href="#simulation">▣ Simulation</a>
+        <a href="#theory">▤ Theory</a>
+        <a href="#about">ⓘ About</a>
+    </div>
+
+    <p style="margin-top:45px;">
+        Explore. Pump. Understand.
+    </p>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="home">
+
+    <header class="header">
+        <h1>🎓 Pumping Lemma Demonstrator</h1>
+        <p>Visualize how the Pumping Lemma works!</p>
+    </header>
+
+    <div class="top-grid">
+
+        <!-- INPUT -->
+        <section class="card">
+            <h2>⚙ Input Parameters</h2>
+
+            <div class="card-body">
+
+                <label for="language">Choose Language:</label>
+                <select id="language">
+                    <option value="anbn">
+                        L = {aⁿbⁿ | n ≥ 0} (Non-Regular)
+                    </option>
+                    <option value="astar">
+                        L = {aⁿ | n ≥ 0} (Regular)
+                    </option>
+                    <option value="zeroone">
+                        L = {0ⁿ1ⁿ | n ≥ 0} (Non-Regular)
+                    </option>
+                </select>
+
+                <label for="inputString">Input String:</label>
+                <input id="inputString" type="text"
+                       value="aaabbb" placeholder="Enter a string">
+
+                <label for="pumpingLength">Pumping Length (p):</label>
+                <input id="pumpingLength" type="number"
+                       min="1" value="3">
+
+                <label>Decomposition:</label>
+
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="mode"
+                               value="auto" checked>
+                        Auto Split
+                    </label>
+
+                    <label>
+                        <input type="radio" name="mode"
+                               value="manual">
+                        Manual Split
+                    </label>
+                </div>
+
+                <div id="manualFields" class="hidden">
+                    <label for="xLength">Length of X:</label>
+                    <input type="number" id="xLength"
+                           min="0" value="0">
+
+                    <label for="yLength">Length of Y:</label>
+                    <input type="number" id="yLength"
+                           min="1" value="1">
+                </div>
+
+                <button onclick="runSimulation()">
+                    ▶ Run Simulation
+                </button>
+
+                <button class="secondary"
+                        onclick="resetSimulation()">
+                    ↻ Reset
+                </button>
+
+            </div>
+        </section>
+
+        <!-- SIMULATION -->
+        <section class="card" id="simulation">
+            <h2>▥ Simulation Visualization</h2>
+
+            <div class="card-body">
+
+                <div class="language-box" id="languageDisplay">
+                    L = {aⁿbⁿ | n ≥ 0}
+                </div>
+
+                <div class="string-display">
+                    <div class="part x">
+                        <span id="xDisplay">-</span>
+                        <br><small>(x)</small>
+                    </div>
+
+                    <div class="part y">
+                        <span id="yDisplay">-</span>
+                        <br><small>(y)</small>
+                    </div>
+
+                    <div class="part z">
+                        <span id="zDisplay">-</span>
+                        <br><small>(z)</small>
+                    </div>
+                </div>
+
+                <p class="legend" id="splitDescription">
+                    Original string will appear here.
+                </p>
+
+                <hr style="border:1px dashed #bba9e9;">
+
+                <div class="pump-row">
+                    <label style="margin:0;">Pumping Factor (i):</label>
+                    <span class="pump-value" id="pumpValue">1</span>
+                </div>
+
+                <input type="range" id="pumpSlider"
+                       min="0" max="5" value="1"
+                       oninput="updatePump()">
+
+                <div style="display:flex;justify-content:space-between;">
+                    <span>0</span><span>1</span>
+                    <span>2</span><span>3</span>
+                    <span>4</span><span>5</span>
+                </div>
+
+                <div class="result-box">
+                    <h3>Resulting String:</h3>
+
+                    <div class="result-string" id="resultString">
+                        aaabbb
+                    </div>
+
+                    <p id="counts">Number of a's: 3 | Number of b's: 3</p>
+
+                    <div id="status" class="status neutral">
+                        Run simulation to check result
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- BOTTOM SECTION -->
+    <div class="bottom-grid">
+
+        <section class="card theory" id="theory">
+            <h2>📖 The Pumping Lemma</h2>
+            <div class="card-body">
+
+                <p>
+                    If L is regular, there exists a pumping
+                    length p such that every string s in L
+                    with |s| ≥ p can be divided into three
+                    parts:
+                </p>
+
+                <div class="condition">s = xyz</div>
+                <div class="condition">1. |xy| ≤ p</div>
+                <div class="condition">2. |y| > 0</div>
+                <div class="condition">
+                    3. xyⁱz ∈ L for every i ≥ 0
+                </div>
+
+            </div>
+        </section>
+
+        <section class="card output">
+            <h2>🏁 Simulation Output</h2>
+            <div class="card-body">
+
+                <h3 id="outputTitle">Waiting for simulation...</h3>
+
+                <p id="outputDescription">
+                    Enter your string and run the simulation
+                    to see the output.
+                </p>
+
+                <div class="note" id="explanation">
+                    The system will explain the result here.
+                </div>
+
+            </div>
+        </section>
+
+        <section class="card takeaways" id="about">
+            <h2>ⓘ Key Takeaways</h2>
+            <div class="card-body">
+
+                <p>• Pumping Lemma is a necessary condition for regularity.</p>
+
+                <p>• The middle portion Y is repeated or removed.</p>
+
+                <p>• Pumping may produce a string outside the language.</p>
+
+                <p>• Every valid decomposition must be considered when proving non-regularity.</p>
+
+            </div>
+        </section>
+
+    </div>
+
+</main>
+</div>
+
+<script>
+
+// Language definitions
+const languages = {
+    anbn: {
+        name: "L = {aⁿbⁿ | n ≥ 0}",
+        valid: s => /^a*b*$/.test(s) &&
+                    (s.match(/a/g) || []).length ===
+                    (s.match(/b/g) || []).length,
+        alphabet: /^[ab]*$/
+    },
+
+    astar: {
+        name: "L = {aⁿ | n ≥ 0}",
+        valid: s => /^a*$/.test(s),
+        alphabet: /^a*$/
+    },
+
+    zeroone: {
+        name: "L = {0ⁿ1ⁿ | n ≥ 0}",
+        valid: s => /^0*1*$/.test(s) &&
+                    (s.match(/0/g) || []).length ===
+                    (s.match(/1/g) || []).length,
+        alphabet: /^[01]*$/
+    }
+};
+
+let x = "";
+let y = "";
+let z = "";
+let currentLanguage = "anbn";
+
+// Change manual/automatic mode
+document.querySelectorAll('input[name="mode"]')
+.forEach(radio => {
+    radio.addEventListener("change", () => {
+        const mode = document.querySelector(
+            'input[name="mode"]:checked'
+        ).value;
+
+        document.getElementById("manualFields")
+        .classList.toggle("hidden", mode !== "manual");
+    });
+});
+
+// Change language example
+document.getElementById("language")
+.addEventListener("change", function() {
+
+    const examples = {
+        anbn: "aaabbb",
+        astar: "aaa",
+        zeroone: "000111"
+    };
+
+    document.getElementById("inputString").value =
+        examples[this.value];
+
+    document.getElementById("pumpingLength").value = 3;
+
+    runSimulation();
+});
+
+// Run simulation
+function runSimulation() {
+
+    const languageKey =
+        document.getElementById("language").value;
+
+    const language = languages[languageKey];
+
+    currentLanguage = languageKey;
+
+    const s = document.getElementById("inputString").value;
+
+    const p = Number(
+        document.getElementById("pumpingLength").value
+    );
+
+    const mode = document.querySelector(
+        'input[name="mode"]:checked'
+    ).value;
+
+    if (p < 1 || !Number.isInteger(p)) {
+        return showError("Pumping length must be a positive integer.");
+    }
+
+    if (s.length < p) {
+        return showError(
+            "The string length must be at least the pumping length."
+        );
+    }
+
+    if (!language.alphabet.test(s)) {
+        return showError(
+            "The input string contains characters outside the selected language alphabet."
+        );
+    }
+
+    if (!language.valid(s)) {
+        return showError(
+            "The input string does not belong to the selected language."
+        );
+    }
+
+    if (mode === "auto") {
+
+        // Choose a nonempty y within the first p characters
+        x = "";
+        y = s.substring(0, 1);
+        z = s.substring(1);
+
+    } else {
+
+        const xLen = Number(
+            document.getElementById("xLength").value
+        );
+
+        const yLen = Number(
+            document.getElementById("yLength").value
+        );
+
+        if (!Number.isInteger(xLen) ||
+            !Number.isInteger(yLen) ||
+            xLen < 0 || yLen < 1 ||
+            xLen + yLen > p ||
+            xLen + yLen > s.length) {
+
+            return showError(
+                "Invalid split. Ensure |xy| ≤ p and |y| > 0."
+            );
+        }
+
+        x = s.substring(0, xLen);
+        y = s.substring(xLen, xLen + yLen);
+        z = s.substring(xLen + yLen);
+    }
+
+    document.getElementById("languageDisplay").textContent =
+        language.name;
+
+    document.getElementById("xDisplay").textContent =
+        x || "ε";
+
+    document.getElementById("yDisplay").textContent = y;
+
+    document.getElementById("zDisplay").textContent =
+        z || "ε";
+
+    document.getElementById("splitDescription").textContent =
+        `Given string: ${s} | Split: x = ${x || "ε"}, y = ${y}, z = ${z || "ε"}`;
+
+    const slider = document.getElementById("pumpSlider");
+    slider.value = 1;
+
+    document.getElementById("pumpValue").textContent = 1;
+
+    updatePump();
+}
+
+// Update pumping factor
+function updatePump() {
+
+    const i = Number(
+        document.getElementById("pumpSlider").value
+    );
+
+    document.getElementById("pumpValue").textContent = i;
+
+    const pumpedString = x + y.repeat(i) + z;
+
+    document.getElementById("resultString").textContent =
+        pumpedString || "ε";
+
+    const language = languages[currentLanguage];
+
+    const valid = language.valid(pumpedString);
+
+    const aCount = (pumpedString.match(/a/g) || []).length;
+    const bCount = (pumpedString.match(/b/g) || []).length;
+    const zeroCount = (pumpedString.match(/0/g) || []).length;
+    const oneCount = (pumpedString.match(/1/g) || []).length;
+
+    let countText = "";
+
+    if (currentLanguage === "anbn") {
+        countText = `Number of a's: ${aCount} | Number of b's: ${bCount}`;
+    } else if (currentLanguage === "zeroone") {
+        countText = `Number of 0's: ${zeroCount} | Number of 1's: ${oneCount}`;
+    } else {
+        countText = `Number of a's: ${aCount}`;
+    }
+
+    document.getElementById("counts").textContent = countText;
+
+    const status = document.getElementById("status");
+    const outputTitle = document.getElementById("outputTitle");
+    const outputDescription =
+        document.getElementById("outputDescription");
+    const explanation = document.getElementById("explanation");
+
+    if (valid) {
+
+        status.textContent = "✓ String Belongs to the Language";
+        status.className = "status accepted";
+
+        outputTitle.textContent = "Result: ACCEPTED";
+
+        outputDescription.textContent =
+            `For i = ${i}, the pumped string ${pumpedString || "ε"} belongs to the selected language.`;
+
+        explanation.textContent =
+            "The current pumped string satisfies the language membership condition. This does not by itself prove that the language is regular.";
+
+    } else {
+
+        status.textContent = "✕ String Does Not Belong to the Language";
+        status.className = "status rejected";
+
+        outputTitle.textContent = "Result: REJECTED";
+
+        outputDescription.textContent =
+            `For i = ${i}, the pumped string ${pumpedString} does not belong to the selected language.`;
+
+        explanation.textContent =
+            "This decomposition fails for this pumping value. To prove a language is non-regular using the Pumping Lemma, we must show that every valid decomposition fails for some suitable i.";
+    }
+}
+
+// Display input errors
+function showError(message) {
+
+    document.getElementById("outputTitle").textContent =
+        "Invalid Input";
+
+    document.getElementById("outputDescription").textContent =
+        message;
+
+    document.getElementById("explanation").textContent =
+        "Please correct the input and run the simulation again.";
+
+    document.getElementById("status").textContent =
+        "⚠ Check Input";
+
+    document.getElementById("status").className =
+        "status rejected";
+
+    return false;
+}
+
+// Reset
+function resetSimulation() {
+
+    document.getElementById("language").value = "anbn";
+    document.getElementById("inputString").value = "aaabbb";
+    document.getElementById("pumpingLength").value = 3;
+
+    document.querySelector(
+        'input[name="mode"][value="auto"]'
+    ).checked = true;
+
+    document.getElementById("manualFields")
+    .classList.add("hidden");
+
+    document.getElementById("xLength").value = 0;
+    document.getElementById("yLength").value = 1;
+
+    runSimulation();
+}
+
+// Initial simulation
+runSimulation();
+
+</script>
+
+</body>
+</html>
